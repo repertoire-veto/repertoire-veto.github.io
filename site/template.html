@@ -254,7 +254,9 @@ async function openDetail(m){
       if(!r.ok) throw new Error(r.status);
       det=await r.json(); cache.set(m.n,det);
     }catch(e){
-      d.innerHTML=`<div class="loading">Impossible de charger la fiche (${esc(String(e.message||e))}).<br>Vérifiez que le dossier « data » accompagne la page.</div>`;
+      d.innerHTML = location.protocol==='file:'
+        ? `<div class="loading"><b>Page ouverte en mode fichier local (double-clic).</b><br><br>Par sécurité, le navigateur empêche alors le chargement des fiches — ce n'est pas un défaut de l'outil ni des données.<br><br><b>Pour l'utiliser :</b> mettez le site en ligne (voir HEBERGEMENT.md), ou lancez dans le dossier du site&nbsp;:<br><span class="mono">python3 -m http.server</span><br>puis ouvrez <span class="mono">http://localhost:8000</span></div>`
+        : `<div class="loading">Impossible de charger la fiche (${esc(String(e.message||e))}).<br>Le dossier « data » doit être hébergé à côté de « index.html ».</div>`;
       return;
     }
   }
@@ -315,4 +317,12 @@ $('q-vig').addEventListener('change',filter);
 $('reset').addEventListener('click',()=>{$('q-sub').value='';$('q-nom').value='';$('q-esp').value='';$('q-vig').checked=true;selected=null;$('detail').innerHTML=PLACEHOLDER;filter();});
 
 filter();
+
+// Avertissement si la page est ouverte en double-clic (file://) : le fetch des fiches échouera.
+if(location.protocol==='file:'){
+  const b=document.createElement('div');
+  b.className='disclaimer'; b.style.color='var(--red)'; b.style.borderTop='1px solid var(--border)';
+  b.innerHTML='<b>⚠︎ Ouverte en mode fichier local.</b><span>Les fiches ne se chargeront pas ainsi (sécurité du navigateur). Mettez le site en ligne, ou lancez « python3 -m http.server » dans ce dossier — voir HEBERGEMENT.md.</span>';
+  document.querySelector('header').appendChild(b);
+}
 </script>
