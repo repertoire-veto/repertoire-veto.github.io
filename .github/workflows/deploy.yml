@@ -1,0 +1,55 @@
+name: Rafraîchir et publier le site ANMV
+
+# Fraîcheur automatique : récupère les dernières données ANMV, régénère le site et le publie
+# sur GitHub Pages. S'exécute chaque mercredi (l'ANMV publie généralement le mardi), à la demande
+# via le bouton « Run workflow », et à chaque modification du code sur la branche principale.
+on:
+  schedule:
+    - cron: "0 6 * * 3"   # mercredi 06:00 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+# Droits nécessaires au déploiement Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois ; ne pas annuler un déploiement en cours.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -e .
+
+      - name: Récupérer les données ANMV et générer le site
+        run: python refresh.py --force
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaqueter le site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+      - name: Déployer sur GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

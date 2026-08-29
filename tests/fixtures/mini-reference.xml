@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!--Listes de référence-->
+<!--Jeu de données du 2026-06-04T09:30:58-->
+<donnees-reference-group>
+  <term-nat>
+    <entry><source-code>1</source-code><source-desc>Chimique</source-desc></entry>
+  </term-nat>
+  <term-tit>
+    <entry><source-code>100</source-code><source-desc>LABO TEST</source-desc></entry>
+  </term-tit>
+  <term-typ-proc>
+    <entry><source-code>1</source-code><source-desc>Nationale</source-desc></entry>
+  </term-typ-proc>
+  <term-stat-auto>
+    <entry><source-code>4</source-code><source-desc>AMM illimitée</source-desc></entry>
+    <entry><source-code>11</source-code><source-desc>AMM Suspendue</source-desc></entry>
+  </term-stat-auto>
+  <term-fp>
+    <entry><source-code>50</source-code><source-desc>Solution injectable</source-desc></entry>
+    <entry><source-code>51</source-code><source-desc>Suspension buvable</source-desc></entry>
+    <entry><source-code>52</source-code><source-desc>Comprimé</source-desc></entry>
+  </term-fp>
+  <term-esp>
+    <entry><source-code>5</source-code><source-desc>Bovins</source-desc></entry>
+    <entry><source-code>16</source-code><source-desc>Chat</source-desc></entry>
+    <entry><source-code>22</source-code><source-desc>Chien</source-desc></entry>
+  </term-esp>
+  <term-sa>
+    <entry><source-code>1314</source-code><source-desc>Méloxicam</source-desc></entry>
+    <entry><source-code>999</source-code><source-desc>Amoxicilline trihydratée</source-desc></entry>
+  </term-sa>
+  <term-va>
+    <entry><source-code>10</source-code><source-desc>Voie orale</source-desc></entry>
+    <entry><source-code>20</source-code><source-desc>Voie injectable</source-desc></entry>
+  </term-va>
+  <term-cd>
+    <entry><source-code>3</source-code><source-desc>Liste I</source-desc></entry>
+  </term-cd>
+  <term-denr>
+    <entry><source-code>13</source-code><source-desc>muscle</source-desc></entry>
+  </term-denr>
+  <term-pres>
+    <entry><source-code>1</source-code><source-desc>Flacon</source-desc></entry>
+  </term-pres>
+  <term-unite>
+    <entry><source-code>10</source-code><source-desc>mg</source-desc></entry>
+    <entry><source-code>11</source-code><source-desc>mL</source-desc></entry>
+  </term-unite>
+  <term-titre>
+    <entry><source-code>7</source-code><source-desc>4.3. Contre-indications</source-desc><ordre>7</ordre></entry>
+    <entry><source-code>16</source-code><source-desc>4.9. Posologie et voie d'administration</source-desc><ordre>16</ordre></entry>
+    <entry><source-code>18</source-code><source-desc>4.11. Temps d'attente</source-desc><ordre>18</ordre></entry>
+  </term-titre>
+</donnees-reference-group>

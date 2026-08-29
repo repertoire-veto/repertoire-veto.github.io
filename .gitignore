@@ -1,0 +1,22 @@
+# Environnements & caches Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Sorties générées (reconstruites par refresh.py / build_site.py)
+site/dist/
+site/anmv-site.zip
+
+# Base et téléchargements locaux (normalement hors du dépôt, par sécurité)
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+downloads/
+
+# Aperçu autonome volumineux (superseded par le site site/dist ; régénérable)
+apercu-demo.html
+
+# Divers
+.DS_Store
