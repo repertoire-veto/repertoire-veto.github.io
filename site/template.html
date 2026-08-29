@@ -174,8 +174,13 @@ footer a{color:var(--muted)}
 </footer>
 
 <script type="application/json" id="index">__INDEX__</script>
+<script type="application/json" id="details">__DETAILS__</script>
 <script>
 const IDX = JSON.parse(document.getElementById('index').textContent);
+// En mode « fichier unique », tout le détail est embarqué ici (aucun chargement externe).
+// En mode « site », ce bloc vaut {} et le détail est chargé à la demande depuis data/<num>.json.
+let DETAILS = {};
+try { DETAILS = JSON.parse(document.getElementById('details').textContent || '{}'); } catch(e) {}
 const norm = s => (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const SALTS = new Set(['chlorhydrate','bromhydrate','sulfate','phosphate','acetate','citrate','maleate','besilate','tartrate','fumarate','succinate','mesilate','embonate','pamoate','gluconate','lactate','sodique','sodium','potassique','calcique','hydrate','hydratee','monohydrate','monohydratee','dihydrate','dihydratee','trihydrate','trihydratee','anhydre','base','de','d','du','la','le','l']);
 const normSub = s => norm(s).split(/\s+/).filter(t=>t&&!SALTS.has(t)).join(' ');
@@ -246,9 +251,12 @@ function render(list){
 
 async function openDetail(m){
   const d=$('detail');
+  // 1) détail embarqué (mode fichier unique) → affichage immédiat, aucun réseau.
+  let det=cache.get(m.n) || DETAILS[m.n];
+  if(det){ if(selected===m.n) renderDetail(m,det); return; }
+  // 2) sinon (mode site), chargement à la demande.
   d.innerHTML='<div class="loading"><div class="spin"></div>Chargement de la fiche…</div>';
-  let det=cache.get(m.n);
-  if(!det){
+  {
     try{
       const r=await fetch(`data/${m.n}.json`);
       if(!r.ok) throw new Error(r.status);
