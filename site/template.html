@@ -190,6 +190,7 @@ footer a{color:var(--muted)}
 
 <footer>
   Source : <b>ANMV / Anses</b>, base publique des médicaments vétérinaires autorisés en France, publiée sur data.gouv.fr sous licence <b>Creative Commons Attribution (CC-BY)</b>. Référentiel faisant foi : <a href="https://www.ircp.anmv.anses.fr" target="_blank" rel="noopener">IRCP</a>. Les textes de RCP sont des extraits littéraux de la base, non reformulés. Le jeu public ne contient que les AMM en vigueur : une spécialité absente n'est pas nécessairement retirée.
+  <br><span style="opacity:.85">Version de la page : <span id="build" class="mono">—</span> · <span id="nfoot" class="mono">—</span> spécialités · données du <span id="dfoot" class="mono">—</span></span>
 </footer>
 
 <script type="application/json" id="index">__INDEX__</script>
@@ -230,9 +231,15 @@ function espMatch(cat, especesList){
 const $ = id => document.getElementById(id);
 $('nmed').textContent = IDX.n.toLocaleString('fr-FR');
 const dp = (IDX.date||'').slice(0,10).split('-');
-$('ddate').textContent = dp.length===3 ? `${dp[2]}/${dp[1]}/${dp[0]}` : IDX.date;
+const ddateStr = dp.length===3 ? `${dp[2]}/${dp[1]}/${dp[0]}` : (IDX.date||'—');
+$('ddate').textContent = ddateStr;
 (function(){const d=new Date((IDX.date||'').slice(0,10));const age=Math.round((Date.now()-d.getTime())/86400000);
-  if(isFinite(age)){$('pill-fresh').innerHTML=`Données du ${$('ddate').textContent} · ${age} j`; if(age<=30)$('pill-fresh').classList.remove('warn');}})();
+  if(isFinite(age)){$('pill-fresh').innerHTML=`Données du ${ddateStr} · ${age} j`; if(age<=30)$('pill-fresh').classList.remove('warn');}})();
+
+// Repère de version (pied de page) — aide à vérifier qu'on regarde bien la dernière génération.
+if($('build')) $('build').textContent = IDX.build || '—';
+if($('nfoot')) $('nfoot').textContent = (IDX.n||0).toLocaleString('fr-FR');
+if($('dfoot')) $('dfoot').textContent = ddateStr;
 
 $('q-esp').innerHTML = '<option value="">Toutes espèces</option>' + Object.keys(ESP_SYN).map(e=>`<option>${e}</option>`).join('');
 $('q-classe').innerHTML = '<option value="">Tous les types</option>' + (IDX.classes||[]).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');

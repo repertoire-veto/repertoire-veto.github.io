@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 from anmv_mcp import db as dbm
@@ -84,7 +85,12 @@ def _collect() -> tuple[dict, list, dict]:
             "pres": pres, "gtin": gtin, "ta": ta, "atc": atc,
             "perm": m["perm_id"], "prod": m["prod_id"], "lien": m["lien_rcp"], "rcp": rcp,
         }
-    meta = {"date": dbm.date_extraction(conn), "n": len(index), "classes": families_for_menu()}
+    meta = {
+        "date": dbm.date_extraction(conn),
+        "n": len(index),
+        "classes": families_for_menu(),
+        "build": datetime.now().strftime("%Y-%m-%d %H:%M"),
+    }
     return meta, index, details
 
 
@@ -100,7 +106,8 @@ def build_site(meta, index, details) -> None:
         (DIST / "data" / f"{num}.json").write_text(
             json.dumps(det, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     index_json = json.dumps(
-        {"date": meta["date"], "n": meta["n"], "classes": meta["classes"], "i": index},
+        {"date": meta["date"], "n": meta["n"], "build": meta["build"],
+         "classes": meta["classes"], "i": index},
         ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = _render(TEMPLATE.read_text(encoding="utf-8"), index_json, "{}")
     (DIST / "index.html").write_text(html, encoding="utf-8")
@@ -125,7 +132,8 @@ def build_single(meta, index, details) -> None:
         shutil.rmtree(DIST_SINGLE)
     DIST_SINGLE.mkdir(parents=True)
     index_json = json.dumps(
-        {"date": meta["date"], "n": meta["n"], "classes": meta["classes"], "i": index},
+        {"date": meta["date"], "n": meta["n"], "build": meta["build"],
+         "classes": meta["classes"], "i": index},
         ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     details_json = json.dumps(
         details, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
