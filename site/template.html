@@ -139,6 +139,10 @@ footer a{color:var(--muted)}
   <div class="left panel">
     <div class="controls">
       <div class="field">
+        <label for="q-classe">Type de médicament</label>
+        <select id="q-classe"></select>
+      </div>
+      <div class="field">
         <label for="q-sub">Substance active (molécule)</label>
         <input type="text" id="q-sub" placeholder="ex. méloxicam, amoxicilline…" autocomplete="off">
       </div>
@@ -216,15 +220,18 @@ $('ddate').textContent = dp.length===3 ? `${dp[2]}/${dp[1]}/${dp[0]}` : IDX.date
   if(isFinite(age)){$('pill-fresh').innerHTML=`Données du ${$('ddate').textContent} · ${age} j`; if(age<=30)$('pill-fresh').classList.remove('warn');}})();
 
 $('q-esp').innerHTML = '<option value="">Toutes espèces</option>' + Object.keys(ESP_SYN).map(e=>`<option>${e}</option>`).join('');
+$('q-classe').innerHTML = '<option value="">Tous les types</option>' + (IDX.classes||[]).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');
 
 let selected=null;
 const cache=new Map();
 const PLACEHOLDER=$('detail').innerHTML;
 
 function filter(){
-  const qs=normSub($('q-sub').value), qn=norm($('q-nom').value), qe=$('q-esp').value, vig=$('q-vig').checked;
+  const qs=normSub($('q-sub').value), qn=norm($('q-nom').value), qe=$('q-esp').value,
+        qc=$('q-classe').value, vig=$('q-vig').checked;
   const out=IDX.i.filter(m=>{
     if(vig && !m.v) return false;
+    if(qc && !(m.c||[]).includes(qc)) return false;
     if(qs && !m.s.some(s=>normSub(s).includes(qs))) return false;
     if(qn && !norm(m.m).includes(qn)) return false;
     if(qe && !espMatch(qe,m.e)) return false;
@@ -320,9 +327,9 @@ function renderDetail(m,x){
 function fdate(s){if(!s)return null;const p=s.slice(0,10).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:s;}
 
 ['q-sub','q-nom'].forEach(id=>$(id).addEventListener('input',filter));
-$('q-esp').addEventListener('change',filter);
+['q-esp','q-classe'].forEach(id=>$(id).addEventListener('change',filter));
 $('q-vig').addEventListener('change',filter);
-$('reset').addEventListener('click',()=>{$('q-sub').value='';$('q-nom').value='';$('q-esp').value='';$('q-vig').checked=true;selected=null;$('detail').innerHTML=PLACEHOLDER;filter();});
+$('reset').addEventListener('click',()=>{$('q-sub').value='';$('q-nom').value='';$('q-esp').value='';$('q-classe').value='';$('q-vig').checked=true;selected=null;$('detail').innerHTML=PLACEHOLDER;filter();});
 
 filter();
 

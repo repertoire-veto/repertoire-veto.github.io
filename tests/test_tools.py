@@ -101,3 +101,16 @@ def test_pas_avertissement_si_recent(db):
 
 def test_statuts_en_vigueur_constante():
     assert STATUTS_EN_VIGUEUR == {1, 3, 4, 21}
+
+
+# ---- Classification ATCvet → familles thérapeutiques ---------------------------------------------
+def test_classify_familles():
+    from anmv_mcp.classes import classify, families_for_menu
+
+    assert "antibiotiques" in classify(["QJ01AA06"])  # doxycycline systémique
+    assert "ains" in classify(["QM01AC06"])  # méloxicam
+    assert "apar_externes" in classify(["QP53AX15"])  # ectoparasiticide
+    assert "vaccins" in classify(["QI06AA"])
+    assert classify(["ZZ99"]) == []  # code hors familles connues
+    assert classify(None) == []
+    assert [k for k, _ in families_for_menu()][0] == "antibiotiques"

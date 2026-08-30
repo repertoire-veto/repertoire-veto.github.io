@@ -25,6 +25,7 @@ import shutil
 from pathlib import Path
 
 from anmv_mcp import db as dbm
+from anmv_mcp.classes import classify, families_for_menu
 from anmv_mcp.paths import db_path
 
 ROOT = Path(__file__).parent
@@ -37,7 +38,8 @@ SINGLE_NAME = "Medicaments-veterinaires-ANMV.html"
 def clean(t: str) -> str:
     """Convertit les séquences d'échappement littérales de la source en vraie mise en forme."""
     return (
-        t.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n").replace("\\t", " ").strip()
+        t.replace("\\r\\n", "\n").replace("\\n", "\n")
+        .replace("\\r", "\n").replace("\\t", " ").strip()
     )
 
 
@@ -50,9 +52,12 @@ def _collect() -> tuple[dict, list, dict]:
         mid, num = m["id"], m["num"]
         subs = [r["denomination"] for r in dbm.substances_of(conn, mid)]
         esp = dbm.especes_of(conn, mid)
+        atc = [x["code"] for x in conn.execute(
+            "SELECT code FROM atcvet WHERE medicament_id=?", (mid,))]
         index.append(
             {"n": num, "m": m["nom"], "s": subs, "e": esp,
-             "st": m["statut_libelle"], "v": int(m["en_vigueur"]), "f": m["forme"]}
+             "st": m["statut_libelle"], "v": int(m["en_vigueur"]), "f": m["forme"],
+             "c": classify(atc)}
         )
         rcp: dict[str, str] = {}
         for r in conn.execute(
@@ -71,8 +76,6 @@ def _collect() -> tuple[dict, list, dict]:
             "SELECT e.libelle esp, t.denree, t.valeur, t.unite, v.libelle voie "
             "FROM temps_attente t LEFT JOIN espece e ON e.id=t.espece_id "
             "LEFT JOIN voie v ON v.id=t.voie_id WHERE t.medicament_id=?", (mid,))]
-        atc = [x["code"] for x in conn.execute(
-            "SELECT code FROM atcvet WHERE medicament_id=?", (mid,))]
         details[num] = {
             "tit": m["titulaire"], "nat": m["nature"], "proc": m["type_proc"],
             "dateamm": m["date_amm"], "majrcp": m["maj_rcp"], "voies": dbm.voies_of(conn, mid),
@@ -81,7 +84,7 @@ def _collect() -> tuple[dict, list, dict]:
             "pres": pres, "gtin": gtin, "ta": ta, "atc": atc,
             "perm": m["perm_id"], "prod": m["prod_id"], "lien": m["lien_rcp"], "rcp": rcp,
         }
-    meta = {"date": dbm.date_extraction(conn), "n": len(index)}
+    meta = {"date": dbm.date_extraction(conn), "n": len(index), "classes": families_for_menu()}
     return meta, index, details
 
 
@@ -97,7 +100,7 @@ def build_site(meta, index, details) -> None:
         (DIST / "data" / f"{num}.json").write_text(
             json.dumps(det, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     index_json = json.dumps(
-        {"date": meta["date"], "n": meta["n"], "i": index},
+        {"date": meta["date"], "n": meta["n"], "classes": meta["classes"], "i": index},
         ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = _render(TEMPLATE.read_text(encoding="utf-8"), index_json, "{}")
     (DIST / "index.html").write_text(html, encoding="utf-8")
@@ -106,7 +109,7 @@ def build_site(meta, index, details) -> None:
         "Déposez ce dossier ENTIER (index.html + le dossier data/) sur un hébergeur statique :\n"
         "  • https://app.netlify.com/drop — glissez-déposez le dossier, un lien public est créé.\n"
         "  • ou GitHub Pages / Cloudflare Pages / Vercel.\n\n"
-        "NE PAS ouvrir index.html en double-clic (file://) : les fiches se chargent par le réseau.\n"
+        "NE PAS ouvrir index.html en double-clic (file://) : les fiches se chargent en réseau.\n"
         "Pour un test local : dans ce dossier, lancez « python3 -m http.server » puis ouvrez\n"
         "http://localhost:8000\n\n"
         "Besoin d'un fichier qui marche partout, même en double-clic ? Utilisez la version\n"
@@ -122,14 +125,16 @@ def build_single(meta, index, details) -> None:
         shutil.rmtree(DIST_SINGLE)
     DIST_SINGLE.mkdir(parents=True)
     index_json = json.dumps(
-        {"date": meta["date"], "n": meta["n"], "i": index},
+        {"date": meta["date"], "n": meta["n"], "classes": meta["classes"], "i": index},
         ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    details_json = json.dumps(details, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    details_json = json.dumps(
+        details, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = _render(TEMPLATE.read_text(encoding="utf-8"), index_json, details_json)
     out = DIST_SINGLE / SINGLE_NAME
     out.write_text(html, encoding="utf-8")
+    mo = out.stat().st_size / 1e6
     print(f"[fichier unique] {out}")
-    print(f"  {out.stat().st_size/1e6:.1f} Mo, tout embarqué ({meta['n']} fiches, aucun chargement externe)")
+    print(f"  {mo:.1f} Mo, tout embarqué ({meta['n']} fiches, aucun chargement externe)")
 
 
 def build(mode: str = "site") -> None:
